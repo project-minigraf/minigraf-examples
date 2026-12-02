@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a runnable Python GraphRAG example that uses ChromaDB for semantic retrieval and Minigraf entity UUIDs as the bridge to structured graph traversal.
+**Goal:** Add a runnable Python GraphRAG example. Find a similar entity in ChromaDB, then use its Minigraf UUID to look up graph neighbors.
 
 **Architecture:** A single script populates Minigraf with a six-node concept graph and ChromaDB with the same entities (keyed by Minigraf UUID), then demonstrates end-to-end: semantic query → UUID retrieval → graph traversal. Multi-valued `:related-to` edges are stored as edge entities (same pattern as `minigraf-algorithms` tests). Static-only CI test follows the existing LangChain pattern.
 
@@ -286,8 +286,8 @@ as literal triple-backtick blocks in the file:
 ```
 ## GraphRAG Integration
 
-The GraphRAG example uses ChromaDB for semantic retrieval and Minigraf for structured
-graph traversal. Entity UUIDs are the explicit bridge between the two stores.
+The GraphRAG example stores Minigraf entity UUIDs as ChromaDB document IDs.
+After a vector search, it uses the returned UUID to look up graph neighbors.
 
 - Python: `minigraf==1.1.1`, `chromadb`
 

@@ -145,8 +145,8 @@ pub fn audit_log() -> Result<Vec<&'static str>> {
                       [:policy-42 :policy/owner "legal"]])"#,
     )?;
 
-    // Replace the owner in one write transaction. Earlier queries still see
-    // the old owner.
+    // Replace the owner in one write transaction. Queries using :as-of for
+    // an earlier transaction still see the old owner.
     let mut tx = db.begin_write()?;
     tx.execute(r#"(retract [[:policy-42 :policy/owner "legal"]])"#)?;
     tx.execute(r#"(transact [[:policy-42 :policy/owner "security"]])"#)?;

@@ -5,9 +5,8 @@
 
 ## Goal
 
-Add a runnable Python example that demonstrates GraphRAG: use a vector store to retrieve
-entities by semantic similarity, then use their Minigraf UUIDs to anchor structured graph
-traversal. The UUID is the explicit bridge between retrieval and graph reasoning.
+Add a runnable Python GraphRAG example. Search the vector store for similar
+entities, then use each result's Minigraf UUID to find its graph neighbors.
 
 ## Location and structure
 

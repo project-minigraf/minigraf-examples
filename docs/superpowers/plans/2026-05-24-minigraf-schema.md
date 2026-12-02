@@ -57,9 +57,8 @@ minigraf = "1.1"
 
 //! Schema validation for data stored in Minigraf.
 //!
-//! This crate lives outside `minigraf` core. Schema validation is an ecosystem
-//! utility: useful for applications that want to enforce data contracts, but it
-//! should not couple storage internals to application-level validation choices.
+//! Use this separate crate to validate facts against a schema. The database
+//! crate does not require schema validation.
 
 use std::collections::HashMap;
 
