@@ -7,7 +7,7 @@
 
 ## Overview
 
-Add a `MinigrafGraphStore` that implements LlamaIndex's `SimpleGraphStore` abstract class, with Minigraf as the backing store. The example demonstrates tech-stack dependency evolution to showcase Minigraf's temporal graph model.
+Add a `MinigrafGraphStore` that implements LlamaIndex's `SimpleGraphStore` abstract class, with Minigraf as the backing store. The example updates a Python dependency and queries the dependency graph before and after the update.
 
 ---
 
@@ -62,17 +62,17 @@ The transaction counter increments once per `execute("(transact ...)")` or `exec
 | `delete_triplet(subj, rel, obj)` | `(retract [[:<subj> :<rel> "<obj>"]])` |
 | `get(subj)` | `(query [:find ?r ?o :where [:<subj> ?r ?o]])` |
 | `get_rel_map(subjs, depth, limit)` | one `get()` per subject, merged into `{subj: [[rel, obj], ...]}` |
-| `query(query, param_map)` | `db.execute(query)` — raw Datalog pass-through |
+| `query(query, param_map)` | Forwards Datalog to `db.execute(query)`. |
 
-`get_rel_map` uses one query per subject because Minigraf's `or` clause does not preserve subject identity in the result set (no `ground` or `str` predicates available). The `depth` and `limit` parameters are accepted but ignored in this example — depth-1 traversal is sufficient to tell the story.
+`get_rel_map` uses one query per subject because Minigraf's `or` clause does not preserve subject identity in the result set (no `ground` or `str` predicates available). This example reads only direct neighbors and ignores `depth` and `limit`.
 
 ---
 
 ## Scenario Flow
 
-The `main()` function demonstrates a four-beat narrative. The graph represents a Python tech stack.
+The `main()` function stores a Python dependency graph, upgrades one dependency, and reads the graph before and after the upgrade.
 
-### Beat 1 — Ingest v1 (transactions 1–3)
+### Store the original dependencies (transactions 1–3)
 
 ```python
 store.upsert_triplet("myapp",    "depends-on", "pydantic==1.10")
@@ -81,14 +81,14 @@ store.upsert_triplet("requests", "depends-on", "urllib3==1.26")
 # snapshot_tx = 3
 ```
 
-### Beat 2 — Upgrade pydantic (transactions 4–5)
+### Upgrade pydantic (transactions 4–5)
 
 ```python
 store.delete_triplet("myapp", "depends-on", "pydantic==1.10")
 store.upsert_triplet("myapp", "depends-on", "pydantic==2.0")
 ```
 
-### Beat 3 — Query current state
+### Query current dependencies
 
 ```python
 store.get_rel_map(["myapp", "requests"])
@@ -96,7 +96,7 @@ store.get_rel_map(["myapp", "requests"])
 # → requests: [["depends-on", "urllib3==1.26"]]
 ```
 
-### Beat 4 — Query historical state
+### Query dependencies before the upgrade
 
 ```python
 db.execute(f"(query [:find ?o :as-of {SNAPSHOT_TX} :where [:myapp :depends-on ?o]])")

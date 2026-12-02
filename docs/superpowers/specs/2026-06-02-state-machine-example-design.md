@@ -21,8 +21,8 @@ The scenario initializes an order in `:awaiting-payment` and stores legal transi
 The example demonstrates:
 
 - Current state as a fact: `[:order-42 :fsm/state :awaiting-payment]`
-- Transition topology as data facts using `:fsm/from`, `:fsm/event`, and `:fsm/to`
-- Guard evaluation by querying the transition table and current state
+- Store each allowed transition with its source state, event, and destination using `:fsm/from`, `:fsm/event`, and `:fsm/to`.
+- Query those facts to check whether the current state accepts the event.
 - One legal transition for `:payment-received`
 - One rejected illegal transition for `:ship` before payment
 - Atomic state change using `begin_write()`, `retract`, `transact`, and `commit()`
@@ -47,4 +47,4 @@ State machine: replayed transaction history to explain the prior state.
 
 ## Testing
 
-`tests/scenarios.rs` pins the output. The scenario itself executes all required Minigraf operations, and returns an error if guard queries do not have the expected legal/illegal result shapes.
+`tests/scenarios.rs` pins the output. The scenario runs the database operations and returns an error if the guard does not accept payment or does not reject shipping before payment.
