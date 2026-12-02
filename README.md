@@ -1,6 +1,6 @@
 # minigraf-examples
 
-Examples, integrations, and cookbooks for Minigraf -- part of the Minigraf ecosystem.
+Runnable examples, integrations, and recipes for Minigraf.
 
 This repository is a standalone Rust examples crate. Each scenario is runnable with
 Cargo and uses the published [`minigraf`](https://crates.io/crates/minigraf) crate.
@@ -52,9 +52,9 @@ Step back to tx 1 to see what the agent remembered before the update.
 
 ### Offline-First Mobile
 
-Stores local task changes while disconnected, queries pending changes for a future
-sync pass, then marks a task synced by retracting `"pending"` and asserting `"synced"`
-in one write transaction, while retaining earlier transaction state.
+Save task changes while offline and query which ones need syncing. When task 1
+syncs, retract `"pending"` and assert `"synced"` in one write transaction.
+The earlier status stays in transaction history.
 
 Run:
 
@@ -74,11 +74,10 @@ Offline mobile: marked the synced task without losing local history.
 
 ### State Machine
 
-Initializes an order in `:awaiting-payment` and stores legal transitions as Minigraf facts.
-A Datalog guard query checks whether an event is legal from the order's current state.
-A legal payment transition is accepted; an illegal ship event is rejected. The state
-update is an atomic write transaction containing a `retract` and a `transact`. A
-transaction-time replay with `:as-of 1` shows the prior state.
+Store the allowed transitions as Minigraf facts and start the order in `:awaiting-payment`.
+A Datalog query checks which events the current state allows. The example accepts
+payment and rejects shipping before payment. The state update uses `retract` and
+`transact` in one atomic write transaction. Use `:as-of 1` to read the earlier state.
 
 Run:
 
@@ -100,9 +99,8 @@ then the transact (tx 3).
 
 ### Audit Log
 
-Records a policy approval, supersedes the owner (retract the old owner and assert
-the new one in one write transaction), then queries both current state and an
-earlier transaction-time view.
+Record a policy approval. Retract the old owner and assert the new owner in
+one write transaction, then query the current and earlier owners.
 
 Run:
 
@@ -153,15 +151,13 @@ Human: Remember that Minigraf stores agent memory.
 AI: Got it. I will use Minigraf-backed chat history.
 ```
 
-## Ecosystem Crates
+## Optional Crates
 
 ### minigraf-algorithms
 
-`minigraf-algorithms/` is a standalone crate for graph algorithms that operate
-on Minigraf data. It lives outside Minigraf core so traversal helpers can evolve
-as opt-in ecosystem utilities without enlarging the embedded database API.
-It includes breadth-first and depth-first traversal, shortest path, topological
-sort, and connected components.
+Add `minigraf-algorithms` to run graph algorithms on Minigraf data. This separate
+crate includes breadth-first and depth-first traversal, shortest path, topological
+sort, and connected components. The database crate does not include these algorithms.
 
 Run:
 
@@ -196,8 +192,8 @@ AI: Got it. I will use Minigraf-backed chat history.
 
 ## GraphRAG Integration
 
-The GraphRAG example uses ChromaDB for semantic retrieval and Minigraf for structured
-graph traversal. Entity UUIDs are the explicit bridge between the two stores.
+The GraphRAG example uses Minigraf entity UUIDs as ChromaDB document IDs. It uses
+the UUID returned by vector search to look up that entity's neighbors in Minigraf.
 
 - Python: `minigraf==1.1.1`, `chromadb`
 
@@ -234,18 +230,17 @@ Related: graph-db, knowledge-graph
 ## LlamaIndex Integration
 
 `MinigrafGraphStore` implements LlamaIndex's `SimpleGraphStore` with Minigraf as the
-backing store. Triplets map directly onto Minigraf's native entity-attribute-value model:
-subjects and predicates become Minigraf keywords (`:myapp`, `:depends-on`), objects are
-string values. The example shows tech-stack dependency evolution: a v1 graph is ingested,
-a dependency is upgraded, the current state is queried via `get_rel_map`, and Minigraf's
-`:as-of <tx>` temporal query recovers the pre-upgrade state from transaction history.
+backing store. Triplets map to Minigraf entity-attribute-value facts. Subjects and
+predicates become keywords (`:myapp`, `:depends-on`), and objects become strings.
+The example stores a Python project's dependencies, upgrades one of them, then
+reads the current dependencies with `get_rel_map` and the earlier ones with `:as-of <tx>`.
 
 - Python: `minigraf==1.1.1`, `llama-index-core`
 
 ### Python LlamaIndex
 
 Subclasses `SimpleGraphStore` from `llama_index.core.graph_stores` with Minigraf-backed
-triplet storage and a raw Datalog pass-through in `query()`.
+triplet storage. Its `query()` method forwards Datalog to Minigraf.
 
 Install prerequisites:
 

@@ -3,10 +3,8 @@
 
 //! Graph algorithms for data stored in Minigraf.
 //!
-//! This crate intentionally lives outside `minigraf` core. Algorithms are
-//! ecosystem utilities: they are useful for graph-shaped applications, but they
-//! should not enlarge the embedded database API or couple storage internals to
-//! application-level traversal choices.
+//! Use this separate crate for traversal without adding algorithms to the
+//! database API.
 
 use std::collections::{HashMap, HashSet, VecDeque};
 

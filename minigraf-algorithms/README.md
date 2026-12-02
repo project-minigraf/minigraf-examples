@@ -1,11 +1,9 @@
 # minigraf-algorithms
 
-Graph algorithms for Minigraf ecosystem crates.
+Graph algorithms for data stored in Minigraf.
 
-This crate is intentionally separate from `minigraf` core. Algorithms are
-application-level utilities: useful for graph-shaped data, but not required for
-the embedded database engine itself. Keeping them here lets the core crate stay
-small while users can opt into traversal helpers when they need them.
+Add this crate if your application needs graph traversal or sorting. The
+`minigraf` database crate does not include these algorithms.
 
 ## Current API
 
@@ -38,7 +36,7 @@ Edges are unweighted. `shortest_path` finds the path with the fewest edges.
   and use its order to break ties.
 - `outgoing(node)` returns the direct successors of `node`.
 
-## Minigraf Edge Shape
+## How to store edges in Minigraf
 
 For multi-edge graphs, prefer edge entities:
 
@@ -59,5 +57,6 @@ let graph = minigraf_algorithms::MinigrafGraph::load_edge_entities(
 )?;
 ```
 
-`MinigrafGraph::load(&db, ":edge")` is also available for simple functional
-relationships shaped as `[?from :edge ?to]`.
+For edges stored directly as `[?from :edge ?to]`, use
+`MinigrafGraph::load(&db, ":edge")` when each source has at most one outgoing
+edge for that attribute.

@@ -8,8 +8,8 @@ from llama_index.core.graph_stores import SimpleGraphStore
 from minigraf import MiniGrafDb
 
 
-# SNAPSHOT_TX is the transaction ordinal after Beat 1 ingestion (3 upserts = tx 1, 2, 3).
-# Used by main() to demonstrate :as-of historical queries.
+# SNAPSHOT_TX is the transaction number after storing the three original
+# dependencies. main() uses it to read that state with :as-of.
 SNAPSHOT_TX = 3
 
 # EXPECTED_OUTPUT documents the stdout produced by main(). Also checked by static tests.
@@ -108,17 +108,17 @@ class MinigrafGraphStore(SimpleGraphStore):
 def main() -> None:
     store = MinigrafGraphStore()
 
-    # Beat 1: ingest v1 tech stack — transactions 1, 2, 3
+    # Store the original dependencies in transactions 1, 2, and 3.
     store.upsert_triplet("myapp", "depends-on", "pydantic==1.10")
     store.upsert_triplet("myapp", "depends-on", "requests==2.28")
     store.upsert_triplet("requests", "depends-on", "urllib3==1.26")
     # SNAPSHOT_TX == 3 at this point
 
-    # Beat 2: upgrade pydantic — transactions 4 (retract), 5 (assert)
+    # Upgrade pydantic: retract the old version in transaction 4 and assert the new one in 5.
     store.delete("myapp", "depends-on", "pydantic==1.10")
     store.upsert_triplet("myapp", "depends-on", "pydantic==2.0")
 
-    # Beat 3: query current state via get_rel_map
+    # Query current dependencies with get_rel_map.
     rel_map = store.get_rel_map(["myapp", "requests"])
     for node in ["myapp", "requests"]:
         by_rel: Dict[str, List[str]] = {}
@@ -127,7 +127,7 @@ def main() -> None:
         for rel, objs in sorted(by_rel.items()):
             print(f"{node} {rel}: {', '.join(sorted(objs))}")
 
-    # Beat 4: query historical state using :as-of transaction ordinal
+    # Query dependencies before the upgrade.
     hist = json.loads(
         store.query(
             f"(query [:find ?o :as-of {SNAPSHOT_TX} :where [:myapp :depends-on ?o]])"

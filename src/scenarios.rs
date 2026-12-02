@@ -145,8 +145,8 @@ pub fn audit_log() -> Result<Vec<&'static str>> {
                       [:policy-42 :policy/owner "legal"]])"#,
     )?;
 
-    // Supersede the owner: retract the old value and assert the new one in one
-    // transaction. The old owner stays in transaction-time history.
+    // Replace the owner in one write transaction. Earlier queries still see
+    // the old owner.
     let mut tx = db.begin_write()?;
     tx.execute(r#"(retract [[:policy-42 :policy/owner "legal"]])"#)?;
     tx.execute(r#"(transact [[:policy-42 :policy/owner "security"]])"#)?;
