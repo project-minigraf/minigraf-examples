@@ -2,9 +2,8 @@
 
 Schema validation for [Minigraf](https://crates.io/crates/minigraf) databases.
 
-Defines entity types and attribute constraints using a small DSL. Validates
-proposed facts before a `transact` call, or audits existing database state
-(with optional time-travel via transaction counter).
+Define entity types and attribute constraints using a small DSL. Check proposed
+facts before a `transact` call, or validate the database at a chosen transaction.
 
 ## Installation
 
@@ -69,5 +68,4 @@ entity :entity/_type :person {
 
 Supported types: `String`, `Integer`, `Float`, `Boolean`, `Ref`, `Keyword`.
 
-Entities whose type does not match any block are silently ignored
-(open-world assumption).
+Validation skips entities whose type matches no schema block.

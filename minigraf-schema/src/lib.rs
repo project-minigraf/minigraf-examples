@@ -3,9 +3,8 @@
 
 //! Schema validation for data stored in Minigraf.
 //!
-//! This crate lives outside `minigraf` core. Schema validation is an ecosystem
-//! utility: useful for applications that want to enforce data contracts, but it
-//! should not couple storage internals to application-level validation choices.
+//! Use this separate crate to validate facts against a schema. The database
+//! crate does not require schema validation.
 
 use std::collections::HashMap;
 
@@ -231,10 +230,8 @@ impl Schema {
     /// of a Minigraf `transact` call. The entity is any string identifier (e.g.
     /// `":alice"` or a UUID string).
     ///
-    /// Entities whose type does not match any schema block are silently ignored
-    /// (open-world assumption). Returns all violations found, not just the first.
-    ///
-    /// This function is pure — it performs no database access.
+    /// Skips entities whose type matches no schema block and returns every
+    /// violation it finds. It does not read the database.
     pub fn validate(&self, facts: &[(&str, &str, Value)]) -> Vec<ValidationError> {
         // Build per-entity attribute maps from the fact slice.
         // Later facts for the same (entity, attribute) pair overwrite earlier ones.
@@ -393,9 +390,8 @@ impl Schema {
                     bail!("expected QueryResults from attribute query");
                 };
 
-                // Build attribute → value map. Minigraf returns at most one live
-                // value per (entity, attribute) at any given as_of point; the
-                // insert-last behaviour is a safety net, not an expected path.
+                // The query is expected to return one live value per entity and
+                // attribute at most. If it returns duplicates, keep the last value.
                 let mut attrs: HashMap<String, Value> = HashMap::new();
                 for attr_row in attr_rows {
                     if let [Value::Keyword(attr), value] = attr_row.as_slice() {

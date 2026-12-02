@@ -60,8 +60,8 @@ def _populate_minigraf(db: MiniGrafDb) -> None:
 
 
 def _populate_chromadb(db: MiniGrafDb, collection: chromadb.Collection) -> None:
-    # The UUID Minigraf assigns to each keyword entity is used as the ChromaDB
-    # document ID — this is the bridge between vector retrieval and graph traversal.
+    # Use each Minigraf entity's UUID as its ChromaDB document ID so a search
+    # result identifies the Minigraf entity.
     ids = []
     documents = []
     for _, name, description in _CONCEPTS:
@@ -107,7 +107,7 @@ def main() -> None:
     results = collection.query(query_texts=[query_text], n_results=1)
     matched_uuid = results["ids"][0][0]
 
-    # Step 4: graph traversal anchored on the retrieved UUID
+    # Look up graph neighbors by the UUID returned by ChromaDB.
     matched_name = _name_for_uuid(db, matched_uuid)
     neighbours = _neighbour_names(db, matched_uuid)
 

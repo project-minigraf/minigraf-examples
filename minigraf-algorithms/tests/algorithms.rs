@@ -106,8 +106,8 @@ fn minigraf_graph_loads_edges_for_attribute() {
 #[test]
 fn minigraf_graph_load_simple_attribute() {
     let db = Minigraf::in_memory().unwrap();
-    // Direct-attribute edge shape: [?from :parent ?to] — use a chain so each
-    // node has at most one outgoing edge, avoiding single-valued attribute conflicts.
+    // Store edges as [?from :parent ?to]. The chain gives each node at most
+    // one outgoing edge, as required for this single-valued attribute.
     db.execute(
         r#"(transact [[:a :node/name "a"] [:b :node/name "b"] [:c :node/name "c"]
                       [:a :parent :b] [:b :parent :c]])"#,
